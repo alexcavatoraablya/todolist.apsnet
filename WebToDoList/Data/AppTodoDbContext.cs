@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+using WebTodoList.Data.Location;
 using WebToDoList.Data.Identity;
+
 
 namespace WebToDoList.Data;
 
@@ -15,6 +15,9 @@ public class AppTodoDbContext : IdentityDbContext<UserEntity, RoleEntity, int>
     }
 
     public DbSet<TaskEntity> Tasks { get; set; }
+    public DbSet<AreaEntity> Areas { get; set; }
+    public DbSet<DistrictEntity> Districts { get; set; }
+    public DbSet<SettlementEntity> Settlements { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

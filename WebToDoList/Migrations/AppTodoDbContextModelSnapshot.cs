@@ -274,6 +274,161 @@ namespace WebToDoList.Migrations
                     b.ToTable("tblTasks");
                 });
 
+            modelBuilder.Entity("WebTodoList.Data.Location.AreaEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("Ref")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Ref")
+                        .IsUnique();
+
+                    b.ToTable("tblAreas");
+                });
+
+            modelBuilder.Entity("WebTodoList.Data.Location.DistrictEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AreaId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("Ref")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AreaId");
+
+                    b.HasIndex("Ref")
+                        .IsUnique();
+
+                    b.ToTable("tblDisctricts");
+                });
+
+            modelBuilder.Entity("WebTodoList.Data.Location.SettlementEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AreaId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DistrictId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("HasWarehouses")
+                        .HasColumnType("boolean");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<Guid>("Ref")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SettlementType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AreaId");
+
+                    b.HasIndex("DistrictId");
+
+                    b.HasIndex("Ref")
+                        .IsUnique();
+
+                    b.ToTable("tblSettlements");
+                });
+
+            modelBuilder.Entity("WebTodoList.Data.Location.WarehouseEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("MaxWeightAllowed")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PostalCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<Guid>("Ref")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("SettlementId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ShortAddress")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Ref")
+                        .IsUnique();
+
+                    b.HasIndex("SettlementId", "Category", "Number");
+
+                    b.ToTable("tblWarehouses");
+                });
+
             modelBuilder.Entity("WebToDoList.Data.Identity.UserRoleEntity", b =>
                 {
                     b.HasBaseType("Microsoft.AspNetCore.Identity.IdentityUserRole<int>");
@@ -319,6 +474,46 @@ namespace WebToDoList.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("WebTodoList.Data.Location.DistrictEntity", b =>
+                {
+                    b.HasOne("WebTodoList.Data.Location.AreaEntity", "Area")
+                        .WithMany("Districts")
+                        .HasForeignKey("AreaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Area");
+                });
+
+            modelBuilder.Entity("WebTodoList.Data.Location.SettlementEntity", b =>
+                {
+                    b.HasOne("WebTodoList.Data.Location.AreaEntity", "Area")
+                        .WithMany("Settlements")
+                        .HasForeignKey("AreaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WebTodoList.Data.Location.DistrictEntity", "District")
+                        .WithMany("Settlements")
+                        .HasForeignKey("DistrictId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Area");
+
+                    b.Navigation("District");
+                });
+
+            modelBuilder.Entity("WebTodoList.Data.Location.WarehouseEntity", b =>
+                {
+                    b.HasOne("WebTodoList.Data.Location.SettlementEntity", "Settlement")
+                        .WithMany("Warehouses")
+                        .HasForeignKey("SettlementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Settlement");
+                });
+
             modelBuilder.Entity("WebToDoList.Data.Identity.UserRoleEntity", b =>
                 {
                     b.HasOne("WebToDoList.Data.Identity.RoleEntity", "Role")
@@ -346,6 +541,23 @@ namespace WebToDoList.Migrations
             modelBuilder.Entity("WebToDoList.Data.Identity.UserEntity", b =>
                 {
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("WebTodoList.Data.Location.AreaEntity", b =>
+                {
+                    b.Navigation("Districts");
+
+                    b.Navigation("Settlements");
+                });
+
+            modelBuilder.Entity("WebTodoList.Data.Location.DistrictEntity", b =>
+                {
+                    b.Navigation("Settlements");
+                });
+
+            modelBuilder.Entity("WebTodoList.Data.Location.SettlementEntity", b =>
+                {
+                    b.Navigation("Warehouses");
                 });
 #pragma warning restore 612, 618
         }
