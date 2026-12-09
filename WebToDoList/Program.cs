@@ -1,7 +1,13 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using WebTodoList.Data.Location;
 using WebToDoList.Data;
 using WebToDoList.Data.Identity;
+using WebToDoList.Models.Novaposhta;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,6 +57,9 @@ using(var scope = app.Services.CreateScope())
 
     var roleManager = scope.ServiceProvider
         .GetService<RoleManager<RoleEntity>>();
+
+    var dbContext = scope.ServiceProvider.GetService<AppTodoDbContext>();
+
     if(roleManager.Roles.Any() == false)
     {
         string[] roles = { "Admin", "User" };
@@ -105,6 +114,53 @@ using(var scope = app.Services.CreateScope())
         else
         {
             Console.WriteLine($"!!!Помилка створення користувача {regularUser.Email}!!!");
+        }
+    }
+
+    const string apiKey = "76d4b535123b520290c86c91fa232a0e";
+    const string url = "https://api.novaposhta.ua/v2.0/json/";
+    if (dbContext.Areas.Any() == false)
+    {
+        //відправляємо запит на нову пошту
+        //тіло запиту
+        var requestData = new
+        {
+            apiKey = apiKey,
+            modelName = "AddressGeneral",
+            calledMethod = "getSettlementAreas",
+            methodProperties = new
+            {
+                Ref = ""
+            }
+        };
+        string json = JsonConvert.SerializeObject(requestData);
+        var content = new StringContent(
+            json,
+            Encoding.UTF8,
+            "application/json"
+        );
+        using HttpClient client = new HttpClient();
+
+        var resp = await client.PostAsync(url, content);
+        resp.EnsureSuccessStatusCode();
+        var stringResult = await resp.Content.ReadAsStringAsync();
+
+        var myResult = JsonConvert.DeserializeObject<NovaPoshtaResponse<SettlementArea>>(stringResult);
+        //Console.WriteLine($"-- -- {myResult.Success}");
+        //Console.WriteLine($"-- -- {myResult.Data.Count}");
+        if (myResult.Success)
+        {
+            int count = 0;
+            foreach (var item in myResult.Data)
+            {
+                AreaEntity area = new AreaEntity();
+                area.Name = item.Description;
+                area.Ref = Guid.Parse(item.Ref);
+                dbContext.Areas.Add(area);
+                dbContext.SaveChanges();
+                count++;
+            }
+            Console.WriteLine("Провели seed для областей" + count);
         }
     }
 
